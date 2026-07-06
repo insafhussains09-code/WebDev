@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Welcome Freshers</title>
+  <link rel="stylesheet" href="style/style.css" />
+</head>
+<body>
+  <div class="container">
+    <div class="content">
+      <div class="tagline">Welcome Aboard</div>
+      <h1>Welcome, Freshers!</h1>
+      <p>
+        A new chapter begins here. Step into campus life with confidence,
+        curiosity, and courage. We’re excited to see you shine!
+      </p>
+      <div class="button-row">
+        <a href="meetyourbatch.html">Meet Your Batch</a>
+        <a href="signin.html">Sign In</a>
+        <a href="register.html">Register</a>
+        <a href="login.html">Login</a>
+      </div>
+
+      <section class="explore-section" id="explore-campus">
+        <div class="section-heading">
+          <span class="tagline">CIT Campus</span>
+          <h2>Explore Campus</h2>
+        </div>
+        <p class="explore-intro">
+          At CIT, every corner is made to inspire learning, creativity, and lasting memories.
+          Step into the spaces where students grow together and ideas come alive.
+        </p>
+        <div class="campus-grid">
+          <div class="campus-card card-blue">
+            <span class="card-icon">📚</span>
+            <h3>Libraries</h3>
+            <p>Peaceful study zones, digital resources, and a perfect place to focus.</p>
+          </div>
+          <div class="campus-card card-orange">
+            <span class="card-icon">🧪</span>
+            <h3>Labs</h3>
+            <p>Modern laboratories that turn curiosity into real-world innovation.</p>
+          </div>
+          <div class="campus-card card-pink">
+            <span class="card-icon">🎉</span>
+            <h3>Events</h3>
+            <p>Festivals, clubs, and celebrations that make campus life unforgettable.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="contact-section" id="contact-us">
+        <div class="section-heading">
+          <span class="tagline">Contact Us</span>
+          <h2>We’d love to hear from you</h2>
+        </div>
+        <p class="explore-intro">
+          Share your questions, feedback, or ideas with us. We’ll get back to you shortly.
+        </p>
+
+        <form id="freshersContactForm" novalidate>
+          <div class="two-columns">
+            <div class="input-group">
+              <label for="freshers-name">Name</label>
+              <input type="text" id="freshers-name" name="name" placeholder="Your full name" required />
+              <div class="error" id="err-freshers-name"></div>
+            </div>
+            <div class="input-group">
+              <label for="freshers-email">Email</label>
+              <input type="email" id="freshers-email" name="email" placeholder="you@example.com" required />
+              <div class="error" id="err-freshers-email"></div>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="input-group">
+              <label for="freshers-subject">Subject</label>
+              <input type="text" id="freshers-subject" name="subject" placeholder="Subject" />
+              <div class="error" id="err-freshers-subject"></div>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="input-group">
+              <label for="freshers-message">Message</label>
+              <textarea id="freshers-message" name="message" placeholder="Write your message here" required></textarea>
+              <div class="error" id="err-freshers-message"></div>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="submit-btn">Send Message</button>
+            <span class="success" id="freshers-form-success" role="status" aria-live="polite"></span>
+          </div>
+        </form>
+
+        <p class="contact-note">
+          Or email us directly at
+          <a href="mailto:info@example.com" class="text-link">info@example.com</a>
+        </p>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const form = document.getElementById('freshersContactForm');
+      const fields = ['freshers-name', 'freshers-email', 'freshers-subject', 'freshers-message'];
+      const errs = {
+        name: document.getElementById('err-freshers-name'),
+        email: document.getElementById('err-freshers-email'),
+        subject: document.getElementById('err-freshers-subject'),
+        message: document.getElementById('err-freshers-message')
+      };
+      const successEl = document.getElementById('freshers-form-success');
+
+      function validateEmail(email) {
+        return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+      }
+
+      function clearErrors() {
+        Object.values(errs).forEach((el) => {
+          el.textContent = '';
+        });
+        successEl.textContent = '';
+      }
+
+      form.addEventListener('submit', function (event) {
+        event.preventDefault();
+        clearErrors();
+
+        const data = {};
+        let ok = true;
+
+        fields.forEach((name) => {
+          data[name] = (document.getElementById(name).value || '').trim();
+        });
+
+        if (!data['freshers-name']) {
+          errs.name.textContent = 'Please enter your name.';
+          ok = false;
+        }
+        if (!data['freshers-email']) {
+          errs.email.textContent = 'Please enter your email.';
+          ok = false;
+        } else if (!validateEmail(data['freshers-email'])) {
+          errs.email.textContent = 'Please enter a valid email.';
+          ok = false;
+        }
+        if (!data['freshers-message']) {
+          errs.message.textContent = 'Please enter a message.';
+          ok = false;
+        }
+
+        if (!ok) return;
+
+        successEl.textContent = 'Thanks — your message was sent.';
+        form.reset();
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Registration Details</title>
+  <link rel="stylesheet" href="style/style.css" />
+  <script>
+    function getQueryParam(name) {
+      return new URLSearchParams(window.location.search).get(name);
+    }
+
+    window.addEventListener('DOMContentLoaded', function () {
+      const name = getQueryParam('name') || 'Guest';
+      const email = getQueryParam('email') || 'Not provided';
+      const phone = getQueryParam('phone') || 'Not provided';
+      const username = getQueryParam('username') || 'Not provided';
+      const course = getQueryParam('course') || 'Not provided';
+
+      document.getElementById('display-name').textContent = name;
+      document.getElementById('display-email').textContent = email;
+      document.getElementById('display-phone').textContent = phone;
+      document.getElementById('display-username').textContent = username;
+      document.getElementById('display-course').textContent = course;
+    });
+  </script>
+</head>
+<body>
+  <div class="container">
+    <div class="content" style="text-align: center;">
+      <div class="tagline">Registration Successful</div>
+      <h1>Welcome, <span id="display-name"></span></h1>
+      <p><strong>Email:</strong> <span id="display-email"></span></p>
+      <p><strong>Phone Number:</strong> <span id="display-phone"></span></p>
+      <p><strong>Username:</strong> <span id="display-username"></span></p>
+      <p><strong>Course:</strong> <span id="display-course"></span></p>
+      <p>Your registration has been completed successfully.</p>
+      <a href="register.html" class="submit-btn">Back to Register</a>
+    </div>
+  </div>
+</body>
+</html>

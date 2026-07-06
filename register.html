@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Register</title>
+  <link rel="stylesheet" href="style/style.css" />
+  <script>
+    function validateForm() {
+      const name = document.getElementById('name').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const phone = document.getElementById('phone').value.trim();
+      const username = document.getElementById('username').value.trim();
+      const password = document.getElementById('password').value;
+      const confirmPassword = document.getElementById('confirm-password').value;
+      const course = document.getElementById('course').value;
+
+      if (!name || !email || !phone || !username || !password || !confirmPassword || !course) {
+        alert('Please fill in all required fields.');
+        return false;
+      }
+
+      const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailPattern.test(email)) {
+        alert('Please enter a valid email address.');
+        return false;
+      }
+
+      const phonePattern = /^[0-9]{10,15}$/;
+      if (!phonePattern.test(phone)) {
+        alert('Please enter a valid phone number.');
+        return false;
+      }
+
+      if (password.length < 6) {
+        alert('Password must be at least 6 characters long.');
+        return false;
+      }
+
+      if (password !== confirmPassword) {
+        alert('Passwords do not match.');
+        return false;
+      }
+
+      window.location.href =
+        'dispreg.html?name=' + encodeURIComponent(name) +
+        '&email=' + encodeURIComponent(email) +
+        '&phone=' + encodeURIComponent(phone) +
+        '&username=' + encodeURIComponent(username) +
+        '&course=' + encodeURIComponent(course);
+      return false;
+    }
+  </script>
+</head>
+<body>
+  <div class="container">
+    <div class="content">
+      <div class="tagline">Join Us</div>
+      <h1>Create Account</h1>
+      <form action="#" method="post" class="contact-form" onsubmit="return validateForm();">
+        <div class="form-row">
+          <div class="input-group">
+            <label for="name">Full Name:</label>
+            <input type="text" id="name" name="name" required />
+          </div>
+        </div>
+
+        <div class="form-row two-columns">
+          <div class="input-group">
+            <label for="email">Email:</label>
+            <input type="email" id="email" name="email" required />
+          </div>
+          <div class="input-group">
+            <label for="phone">Phone Number:</label>
+            <input type="tel" id="phone" name="phone" required />
+          </div>
+        </div>
+
+        <div class="form-row two-columns">
+          <div class="input-group">
+            <label for="username">Username:</label>
+            <input type="text" id="username" name="username" required />
+          </div>
+          <div class="input-group">
+            <label for="course">Course:</label>
+            <select id="course" name="course" required>
+              <option value="">Select a course</option>
+              <option value="Computer Science">Computer Science</option>
+              <option value="Business">Business</option>
+              <option value="Engineering">Engineering</option>
+              <option value="Arts">Arts</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row two-columns">
+          <div class="input-group">
+            <label for="password">Password:</label>
+            <input type="password" id="password" name="password" required />
+          </div>
+          <div class="input-group">
+            <label for="confirm-password">Confirm Password:</label>
+            <input type="password" id="confirm-password" name="confirm-password" required />
+          </div>
+        </div>
+
+        <div class="form-row form-actions">
+          <a href="webpagewelcomingfreshers.html" class="cancel-btn">Cancel</a>
+          <input type="submit" value="Register" class="submit-btn" />
+        </div>
+      </form>
+    </div>
+  </div>
+</body>
+</html>

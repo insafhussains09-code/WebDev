@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Login Details | Freshers</title>
+  <link rel="stylesheet" href="style/style.css" />
+</head>
+<body>
+  <div class="container">
+    <div class="content">
+      <div class="tagline">Management View</div>
+      <h1>Student Login Details</h1>
+      <p>
+        This page shows the student information captured when a student logs in or signs in,
+        so management can review it and make notes quickly.
+      </p>
+
+      <div id="studentSummary" class="summary-card"></div>
+
+      <div class="table-card">
+        <h2>Recent Logins</h2>
+        <table class="details-table">
+          <thead>
+            <tr>
+              <th>Student</th>
+              <th>Contact</th>
+              <th>Account</th>
+              <th>Logged In</th>
+            </tr>
+          </thead>
+          <tbody id="loginTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const type = params.get("type") || "login";
+    const fullname = params.get("fullname") || "";
+    const phone = params.get("phone") || "";
+    const contact = params.get("contact") || phone || "";
+    const email = params.get("email") || "";
+    const username = params.get("username") || "";
+    const account = email || username || "Not provided";
+    const name = fullname || (account !== "Not provided" ? account.split("@")[0] : "Student");
+    const loggedAt = new Date().toLocaleString();
+
+    const record = {
+      name: name,
+      contact: contact || "Not provided",
+      account: account,
+      loggedAt: loggedAt,
+      type: type
+    };
+
+    const storageKey = "studentLoginRecords";
+    let records = JSON.parse(localStorage.getItem(storageKey) || "[]");
+    records.unshift(record);
+    records = records.slice(0, 10);
+    localStorage.setItem(storageKey, JSON.stringify(records));
+
+    const summary = document.getElementById("studentSummary");
+    summary.innerHTML = `
+      <h2>Latest Login</h2>
+      <p><strong>Name:</strong> ${record.name}</p>
+      <p><strong>Contact:</strong> ${record.contact}</p>
+      <p><strong>Account:</strong> ${record.account}</p>
+      <p><strong>Logged In:</strong> ${record.loggedAt}</p>
+      <p><strong>Access Type:</strong> ${record.type === "signup" ? "Sign In" : "Log In"}</p>
+    `;
+
+    const tableBody = document.getElementById("loginTableBody");
+    tableBody.innerHTML = records
+      .map((item) => `
+        <tr>
+          <td>${item.name}</td>
+          <td>${item.contact}</td>
+          <td>${item.account}</td>
+          <td>${item.loggedAt}</td>
+        </tr>
+      `)
+      .join("");
+  </script>
+</body>
+</html>

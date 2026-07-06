@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Meet Your Batch</title>
+  <link rel="stylesheet" href="style/style.css" />
+  <style>
+    body {
+      padding: 40px 20px;
+      overflow-y: auto;
+    }
+
+    .container {
+      width: min(1100px, 95%);
+      padding: 50px 30px;
+    }
+
+    .batch-header {
+      margin-bottom: 32px;
+    }
+
+    .batch-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 18px;
+      text-align: left;
+      margin-top: 24px;
+    }
+
+    .student-card {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 18px;
+      padding: 18px;
+      backdrop-filter: blur(6px);
+    }
+
+    .student-card .avatar {
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #ffffff, #dfeeff);
+      color: #123;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 1rem;
+      margin-bottom: 12px;
+    }
+
+    .student-card h3 {
+      font-size: 1.1rem;
+      margin-bottom: 6px;
+    }
+
+    .student-card p {
+      margin: 0;
+      font-size: 0.95rem;
+      color: #f7f7f7;
+      line-height: 1.5;
+    }
+
+    .student-card .tag {
+      display: inline-block;
+      margin-top: 10px;
+      background: rgba(255, 255, 255, 0.12);
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      color: #fff;
+    }
+
+    .back-link {
+      display: inline-block;
+      margin-top: 22px;
+      color: #123;
+      background: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      text-decoration: none;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="content">
+      <div class="batch-header">
+        <div class="tagline">Meet Your Batch</div>
+        <h1>Welcome to the Freshers Family</h1>
+        <p>
+          Get to know the people who will be sharing this exciting journey with you.
+        </p>
+      </div>
+
+      <div class="batch-grid">
+        <div class="student-card">
+          <div class="avatar">DH</div>
+          <h3>Dhanush</h3>
+          <p>Computer Science</p>
+          <span class="tag">Programming Master</span>
+        </div>
+
+        <div class="student-card">
+          <div class="avatar">AK</div>
+          <h3>Ajith Kumar</h3>
+          <p>Business Administration</p>
+          <span class="tag">Creative Thinker</span>
+        </div>
+
+        <div class="student-card">
+          <div class="avatar">JP</div>
+          <h3>Joseph Vijay</h3>
+          <p>Mechanical Engineering</p>
+          <span class="tag">Machine Enthusiast</span>
+        </div>
+
+        <div class="student-card">
+          <div class="avatar">SA</div>
+          <h3>Surya</h3>
+          <p>Electronics</p>
+          <span class="tag">Photography</span>
+        </div>
+      </div>
+
+      <a class="back-link" href="webpagewelcomingfreshers.html">Back to Home</a>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width,initial-scale=1" />
+	<title>Contact Us</title>
+	<link rel="stylesheet" href="style/style.css" />
+</head>
+<body>
+
+<main class="contact-container">
+	<h1>Contact Us</h1>
+	<p>We'd love to hear from you. Fill out the form and we'll get back to you shortly.</p>
+
+	<form id="contactForm" novalidate>
+		<div class="contact-grid">
+			<div class="row">
+				<label for="name">Name</label>
+				<input type="text" id="name" name="name" placeholder="Your full name" required />
+				<div class="error" id="err-name"></div>
+			</div>
+
+			<div class="row">
+				<label for="email">Email</label>
+				<input type="email" id="email" name="email" placeholder="you@example.com" required />
+				<div class="error" id="err-email"></div>
+			</div>
+
+			<div class="row full">
+				<label for="subject">Subject</label>
+				<input type="text" id="subject" name="subject" placeholder="Subject" />
+				<div class="error" id="err-subject"></div>
+			</div>
+
+			<div class="row full">
+				<label for="message">Message</label>
+				<textarea id="message" name="message" placeholder="Write your message here" required></textarea>
+				<div class="error" id="err-message"></div>
+			</div>
+
+			<div class="row full">
+				<button type="submit">Send Message</button>
+				<span class="success" id="form-success" role="status" aria-live="polite"></span>
+			</div>
+		</div>
+	</form>
+
+	<p class="small">Or email us directly at <a href="mailto:info@example.com">info@example.com</a></p>
+</main>
+
+<script>
+	(function(){
+		const form = document.getElementById('contactForm');
+		const fields = ['name','email','subject','message'];
+		const errs = {
+			name: document.getElementById('err-name'),
+			email: document.getElementById('err-email'),
+			subject: document.getElementById('err-subject'),
+			message: document.getElementById('err-message')
+		};
+		const successEl = document.getElementById('form-success');
+
+		function validateEmail(email){
+			return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+		}
+
+		function clearErrors(){
+			Object.values(errs).forEach(e=>e.textContent='');
+			successEl.textContent='';
+		}
+
+		form.addEventListener('submit', function(e){
+			e.preventDefault();
+			clearErrors();
+			const data = {};
+			let ok = true;
+
+			fields.forEach(name=> data[name] = (document.getElementById(name).value||'').trim());
+
+			if(!data.name){errs.name.textContent='Please enter your name.'; ok=false}
+			if(!data.email){errs.email.textContent='Please enter your email.'; ok=false}
+			else if(!validateEmail(data.email)){errs.email.textContent='Please enter a valid email.'; ok=false}
+			if(!data.message){errs.message.textContent='Please enter a message.'; ok=false}
+
+			if(!ok) return;
+
+			// For demo: show success and clear form. Replace with a real submit (fetch) in production.
+			successEl.textContent = 'Thanks — your message was sent.';
+			form.reset();
+			console.log('Contact form submission:', data);
+		});
+	})();
+</script>
+
+</body>
+</html>
+
