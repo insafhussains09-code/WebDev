@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>South Indian Traffic Signal</title>
+  <link rel="stylesheet" href="style/style.css" />
+  <style>
+    body {
+      min-height: 100vh;
+      margin: 0;
+      background-color: #02020d;
+      background-image:
+        radial-gradient(circle at 18% 18%, rgba(255, 255, 255, 0.92), transparent 4%),
+        radial-gradient(circle at 82% 12%, rgba(255, 255, 255, 0.85), transparent 3.5%),
+        radial-gradient(circle at 45% 78%, rgba(255, 255, 255, 0.88), transparent 4%),
+        radial-gradient(circle, rgba(255, 255, 255, 0.08), transparent 12%),
+        radial-gradient(circle, rgba(255, 255, 255, 0.06), transparent 10%);
+      background-size:
+        8rem 8rem,
+        6rem 6rem,
+        7rem 7rem,
+        2rem 2rem,
+        3rem 3rem;
+      background-repeat: repeat, repeat, repeat, repeat, repeat;
+      background-position:
+        10% 10%,
+        80% 15%,
+        50% 75%,
+        0 0,
+        50% 50%;
+      color: #fff;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background-image:
+        radial-gradient(circle, rgba(255, 255, 255, 0.9) 1px, transparent 0),
+        radial-gradient(circle, rgba(255, 255, 255, 0.75) 1px, transparent 0),
+        radial-gradient(circle, rgba(255, 255, 255, 0.5) 1px, transparent 0),
+        radial-gradient(circle, rgba(255, 255, 255, 0.35) 1px, transparent 0);
+      background-size: 2.5rem 2.5rem, 4rem 4rem, 6rem 6rem, 10rem 10rem;
+      opacity: 0.55;
+      pointer-events: none;
+      filter: blur(0.2px);
+    }
+
+    .traffic-page {
+      text-align: center;
+    }
+    .traffic-info {
+      margin: 0 auto 30px;
+      max-width: 720px;
+    }
+    .traffic-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(220px, 1fr));
+      gap: 28px;
+      justify-items: center;
+      margin-top: 28px;
+    }
+    .signal-card {
+      width: 240px;
+      padding: 24px 18px;
+      border-radius: 24px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.14);
+    }
+    .signal-label {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 18px;
+      color: #fff;
+    }
+    .signal-lamp {
+      width: 130px;
+      margin: 0 auto;
+      padding: 18px;
+      border-radius: 32px;
+      background: rgba(0, 0, 0, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+    .bulb {
+      width: 92px;
+      height: 92px;
+      margin: 14px auto;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.08);
+      filter: drop-shadow(0 0 8px rgba(0, 0, 0, 0.24));
+      transition: background 0.25s ease, box-shadow 0.25s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+    .bulb .countdown {
+      opacity: 0;
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #fff;
+      transition: opacity 0.25s ease;
+    }
+    .bulb.active {
+      background: currentColor;
+      box-shadow: 0 0 22px currentColor;
+    }
+    .bulb.active .countdown {
+      opacity: 1;
+    }
+    .bulb.red { color: #ff4d4d; }
+    .bulb.yellow { color: #ffd54f; }
+    .bulb.green { color: #5ce27a; }
+    .traffic-status {
+      margin-top: 28px;
+      display: grid;
+      gap: 12px;
+      text-align: center;
+    }
+    .traffic-status p {
+      margin: 0;
+      color: #e9f5ff;
+      font-size: 1.05rem;
+    }
+    .signal-summary {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+    }
+    .summary-pill {
+      padding: 10px 16px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      font-weight: 600;
+      min-width: 190px;
+    }
+    .control-row {
+      margin-top: 26px;
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .control-btn {
+      padding: 12px 18px;
+      border: none;
+      border-radius: 999px;
+      background: #fff;
+      color: #122133;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+    .control-btn:hover {
+      transform: translateY(-2px);
+    }
+    @media (max-width: 720px) {
+      .traffic-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="content traffic-page">
+      <div class="tagline">Traffic Signal</div>
+      <h1>Indian Road Signal Simulator</h1>
+      <div class="traffic-info">
+        <p>
+          This page simulates an Indian traffic intersection where Porur - Kundrathur and Bhai Kadai - Mangadu directions alternate.
+          Green stays on for 30 seconds, then yellow for 5 seconds, while the opposite direction remains red.
+        </p>
+      </div>
+
+      <div class="traffic-grid">
+        <div class="signal-card" aria-label="Porur Kundrathur signal">
+          <div class="signal-label">Porur - Kundrathur</div>
+          <div class="signal-lamp">
+            <div id="ns-red" class="bulb red"><span class="countdown"></span></div>
+            <div id="ns-yellow" class="bulb yellow"><span class="countdown"></span></div>
+            <div id="ns-green" class="bulb green"><span class="countdown"></span></div>
+          </div>
+        </div>
+
+        <div class="signal-card" aria-label="Bhai Kadai Mangadu signal">
+          <div class="signal-label">Bhai Kadai - Mangadu</div>
+          <div class="signal-lamp">
+            <div id="ew-red" class="bulb red"><span class="countdown"></span></div>
+            <div id="ew-yellow" class="bulb yellow"><span class="countdown"></span></div>
+            <div id="ew-green" class="bulb green"><span class="countdown"></span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="traffic-status">
+        <p id="status-text">Starting simulation...</p>
+        <p id="timer-text">00:00</p>
+      </div>
+
+      <div class="signal-summary">
+        <div class="summary-pill">Red: 90 seconds (yellow starts at 20s)</div>
+        <div class="summary-pill">Yellow: 20 seconds</div>
+        <div class="summary-pill">Green: 30 seconds</div>
+      </div>
+
+      <div class="control-row">
+        <button id="start-btn" class="control-btn" type="button">Start</button>
+        <button id="pause-btn" class="control-btn" type="button">Pause</button>
+        <button id="reset-btn" class="control-btn" type="button">Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const signals = {
+      ns: { red: document.getElementById('ns-red'), yellow: document.getElementById('ns-yellow'), green: document.getElementById('ns-green') },
+      ew: { red: document.getElementById('ew-red'), yellow: document.getElementById('ew-yellow'), green: document.getElementById('ew-green') },
+    };
+
+    const statusText = document.getElementById('status-text');
+    const timerText = document.getElementById('timer-text');
+    const startBtn = document.getElementById('start-btn');
+    const pauseBtn = document.getElementById('pause-btn');
+    const resetBtn = document.getElementById('reset-btn');
+
+    const cycle = [
+      { direction: 'Bhai Kadai - Mangadu', active: 'ew', color: 'RED', duration: 90 },
+      { direction: 'Bhai Kadai - Mangadu', active: 'ew', color: 'YELLOW', duration: 20 },
+      { direction: 'Porur - Kundrathur', active: 'ns', color: 'GREEN', duration: 30 },
+      { direction: 'Porur - Kundrathur', active: 'ns', color: 'YELLOW', duration: 20 },
+      { direction: 'Bhai Kadai - Mangadu', active: 'ew', color: 'GREEN', duration: 30 },
+      { direction: 'Bhai Kadai - Mangadu', active: 'ew', color: 'YELLOW', duration: 20 },
+      { direction: 'Porur - Kundrathur', active: 'ns', color: 'RED', duration: 90 },
+    ];
+
+    let currentStep = 0;
+    let remaining = cycle[0].duration;
+    let timerId = null;
+    let running = false;
+
+    function setActiveSignal(activeDir, color) {
+      ['ns', 'ew'].forEach((dir) => {
+        const signal = signals[dir];
+        signal.red.classList.remove('active');
+        signal.yellow.classList.remove('active');
+        signal.green.classList.remove('active');
+
+        const isActive = dir === activeDir;
+        if (isActive) {
+          if (color === 'GREEN') signal.green.classList.add('active');
+          if (color === 'YELLOW') signal.yellow.classList.add('active');
+          if (color === 'RED') signal.red.classList.add('active');
+        } else {
+          signal.red.classList.add('active');
+        }
+      });
+    }
+
+    function formatTime(seconds) {
+      const mins = Math.floor(seconds / 60).toString().padStart(2, '0');
+      const secs = (seconds % 60).toString().padStart(2, '0');
+      return `${mins}:${secs}`;
+    }
+
+    function updateCountdownDisplays() {
+      const step = cycle[currentStep];
+      const activeSignal = signals[step.active];
+
+      Object.values(signals).forEach((signal) => {
+        ['red', 'yellow', 'green'].forEach((color) => {
+          const countdown = signal[color].querySelector('.countdown');
+          countdown.textContent = signal === activeSignal && color.toUpperCase() === step.color ? String(remaining) : '';
+        });
+      });
+    }
+
+    function updateStatus() {
+      const step = cycle[currentStep];
+      const opposite = step.active === 'ns' ? 'Bhai Kadai - Mangadu' : 'Porur - Kundrathur';
+      setActiveSignal(step.active, step.color);
+      updateCountdownDisplays();
+      const oppositeColor = 'RED';
+      statusText.textContent = `${step.direction}: ${step.color} • ${opposite}: ${oppositeColor}`;
+      timerText.textContent = formatTime(remaining);
+    }
+
+    function startSimulation() {
+      if (running) return;
+      running = true;
+      timerId = setInterval(() => {
+        remaining -= 1;
+        if (remaining < 0) {
+          currentStep = (currentStep + 1) % cycle.length;
+          remaining = cycle[currentStep].duration;
+        }
+        updateStatus();
+      }, 1000);
+      updateStatus();
+    }
+
+    function pauseSimulation() {
+      running = false;
+      clearInterval(timerId);
+      timerId = null;
+    }
+
+    function resetSimulation() {
+      pauseSimulation();
+      currentStep = 0;
+      remaining = cycle[0].duration;
+      updateStatus();
+    }
+
+    startBtn.addEventListener('click', startSimulation);
+    pauseBtn.addEventListener('click', pauseSimulation);
+    resetBtn.addEventListener('click', resetSimulation);
+
+    updateStatus();
+  </script>
+</body>
+</html>
