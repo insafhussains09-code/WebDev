@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Junction Control — SH‑49 / MG Road</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap');
+
+:root{
+  --asphalt:#1b1e22;
+  --asphalt-2:#24282d;
+  --lane:#e9e4d8;
+  --lane-dim:#4a4d51;
+  --sig-red:#e6483c;
+  --sig-amber:#f0a83c;
+  --sig-green:#39b06b;
+  --panel:#101215;
+  --panel-line:#33383e;
+  --text:#e9e4d8;
+  --text-dim:#8a9098;
+  --plate:#f4c430;
+}
+
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:var(--asphalt);
+  color:var(--text);
+  font-family:'Barlow Condensed',sans-serif;
+  min-height:100vh;
+  padding:32px 20px 60px;
+}
+
+.mono{font-family:'JetBrains Mono',monospace;}
+
+/* ---------- Header ---------- */
+header{
+  max-width:1180px;
+  margin:0 auto 28px;
+  display:flex;
+  align-items:flex-end;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:16px;
+  border-bottom:3px solid var(--plate);
+  padding-bottom:14px;
+}
+.plate{
+  display:inline-block;
+  background:var(--plate);
+  color:#1b1e22;
+  font-weight:700;
+  font-size:13px;
+  letter-spacing:.08em;
+  padding:3px 9px;
+  border-radius:3px;
+  margin-bottom:8px;
+}
+h1{
+  margin:0;
+  font-weight:700;
+  font-size:clamp(28px,4vw,42px);
+  letter-spacing:.01em;
+  text-transform:uppercase;
+}
+h1 span{color:var(--text-dim); font-weight:500;}
+.header-meta{
+  text-align:right;
+  color:var(--text-dim);
+  font-size:14px;
+}
+.header-meta .mono{color:var(--text); font-size:15px;}
+
+/* ---------- Layout ---------- */
+.layout{
+  max-width:1180px;
+  margin:0 auto;
+  display:grid;
+  grid-template-columns:1fr 340px;
+  gap:22px;
+}
+@media (max-width:880px){
+  .layout{grid-template-columns:1fr;}
+}
+
+/* ---------- Junction canvas ---------- */
+.junction-card{
+  background:var(--asphalt-2);
+  border:1px solid var(--panel-line);
+  border-radius:10px;
+  padding:18px;
+}
+.junction-wrap{
+  position:relative;
+  width:100%;
+  aspect-ratio:1/1;
+}
+svg{width:100%;height:100%;display:block;}
+
+/* ---------- Side panel ---------- */
+.panel{
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+}
+.card{
+  background:var(--panel);
+  border:1px solid var(--panel-line);
+  border-radius:10px;
+  padding:18px 20px;
+}
+.card h2{
+  margin:0 0 12px;
+  font-size:13px;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+  color:var(--text-dim);
+  font-weight:600;
+}
+
+.phase-now{
+  display:flex;
+  align-items:center;
+  gap:14px;
+}
+.phase-dot{
+  width:22px;height:22px;border-radius:50%;
+  flex:none;
+  box-shadow:0 0 14px currentColor;
+  transition:background .3s;
+}
+.phase-label{
+  font-size:22px;
+  font-weight:600;
+  text-transform:uppercase;
+  letter-spacing:.03em;
+}
+.phase-sub{color:var(--text-dim); font-size:14px; margin-top:2px;}
+
+.timer{
+  font-size:52px;
+  font-weight:700;
+  letter-spacing:.02em;
+  margin-top:10px;
+  color:var(--text);
+}
+.timer span{font-size:20px; color:var(--text-dim);}
+
+.bar-track{
+  height:6px;
+  background:var(--panel-line);
+  border-radius:4px;
+  overflow:hidden;
+  margin-top:12px;
+}
+.bar-fill{
+  height:100%;
+  width:100%;
+  background:var(--sig-green);
+  transform-origin:left;
+  transition:background .3s;
+}
+
+.sequence{
+  list-style:none;
+  margin:0;padding:0;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+}
+.sequence li{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  font-size:14px;
+  color:var(--text-dim);
+  padding:6px 8px;
+  border-radius:6px;
+  transition:background .2s,color .2s;
+}
+.sequence li.active{
+  background:rgba(233,228,216,0.06);
+  color:var(--text);
+}
+.sequence li .sw{
+  width:10px;height:10px;border-radius:50%;flex:none;
+}
+.sequence li .dur{margin-left:auto; font-family:'JetBrains Mono',monospace; font-size:12px;}
+
+.controls{
+  display:flex;
+  gap:10px;
+}
+button{
+  flex:1;
+  background:var(--asphalt-2);
+  border:1px solid var(--panel-line);
+  color:var(--text);
+  font-family:'Barlow Condensed',sans-serif;
+  font-weight:600;
+  letter-spacing:.04em;
+  text-transform:uppercase;
+  font-size:13px;
+  padding:10px 8px;
+  border-radius:7px;
+  cursor:pointer;
+  transition:border-color .15s,background .15s;
+}
+button:hover{border-color:var(--plate);}
+button:active{transform:translateY(1px);}
+button.primary{background:var(--plate); color:#1b1e22; border-color:var(--plate);}
+
+.note{
+  font-size:12.5px;
+  color:var(--text-dim);
+  line-height:1.5;
+}
+
+footer{
+  max-width:1180px;
+  margin:26px auto 0;
+  color:var(--text-dim);
+  font-size:12.5px;
+  text-align:center;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <span class="plate">JCT&nbsp;017</span>
+    <h1>SH‑49 <span>&times;</span> MG Road <span>— signal control</span></h1>
+  </div>
+  <div class="header-meta">
+    Junction status
+    <div class="mono" id="statusReadout">RUNNING</div>
+  </div>
+</header>
+
+<div class="layout">
+
+  <!-- Junction visualization -->
+  <div class="junction-card">
+    <div class="junction-wrap">
+      <svg viewBox="0 0 600 600">
+        <!-- asphalt background for roads -->
+        <rect x="0" y="0" width="600" height="600" fill="#1b1e22"/>
+
+        <!-- Vertical road (North-South) -->
+        <rect x="230" y="0" width="140" height="600" fill="#2b2f33"/>
+        <!-- Horizontal road (East-West) -->
+        <rect x="0" y="230" width="600" height="140" fill="#2b2f33"/>
+
+        <!-- lane dividers vertical -->
+        <line x1="300" y1="0" x2="300" y2="228" stroke="#e9e4d8" stroke-width="2" stroke-dasharray="14 12" opacity="0.55"/>
+        <line x1="300" y1="372" x2="300" y2="600" stroke="#e9e4d8" stroke-width="2" stroke-dasharray="14 12" opacity="0.55"/>
+        <!-- lane dividers horizontal -->
+        <line x1="0" y1="300" x2="228" y2="300" stroke="#e9e4d8" stroke-width="2" stroke-dasharray="14 12" opacity="0.55"/>
+        <line x1="372" y1="300" x2="600" y2="300" stroke="#e9e4d8" stroke-width="2" stroke-dasharray="14 12" opacity="0.55"/>
+
+        <!-- stop lines -->
+        <rect x="230" y="222" width="70" height="6" fill="#e9e4d8"/>      <!-- north approach (going south) -->
+        <rect x="300" y="372" width="70" height="6" fill="#e9e4d8"/>      <!-- south approach (going north) -->
+        <rect x="372" y="230" width="6" height="70" fill="#e9e4d8"/>      <!-- east approach (going west) -->
+        <rect x="222" y="300" width="6" height="70" fill="#e9e4d8"/>      <!-- west approach (going east) -->
+
+        <!-- crosswalks -->
+        <g fill="#e9e4d8" opacity="0.85">
+          <!-- north crosswalk -->
+          <rect x="234" y="200" width="10" height="26"/><rect x="250" y="200" width="10" height="26"/><rect x="266" y="200" width="10" height="26"/><rect x="282" y="200" width="10" height="26"/><rect x="298" y="200" width="10" height="26"/><rect x="314" y="200" width="10" height="26"/><rect x="330" y="200" width="10" height="26"/><rect x="346" y="200" width="10" height="26"/><rect x="356" y="200" width="10" height="26"/>
+          <!-- south crosswalk -->
+          <rect x="234" y="374" width="10" height="26"/><rect x="250" y="374" width="10" height="26"/><rect x="266" y="374" width="10" height="26"/><rect x="282" y="374" width="10" height="26"/><rect x="298" y="374" width="10" height="26"/><rect x="314" y="374" width="10" height="26"/><rect x="330" y="374" width="10" height="26"/><rect x="346" y="374" width="10" height="26"/><rect x="356" y="374" width="10" height="26"/>
+          <!-- west crosswalk -->
+          <rect x="200" y="234" width="26" height="10"/><rect x="200" y="250" width="26" height="10"/><rect x="200" y="266" width="26" height="10"/><rect x="200" y="282" width="26" height="10"/><rect x="200" y="298" width="26" height="10"/><rect x="200" y="314" width="26" height="10"/><rect x="200" y="330" width="26" height="10"/><rect x="200" y="346" width="26" height="10"/><rect x="200" y="356" width="26" height="10"/>
+          <!-- east crosswalk -->
+          <rect x="374" y="234" width="26" height="10"/><rect x="374" y="250" width="26" height="10"/><rect x="374" y="266" width="26" height="10"/><rect x="374" y="282" width="26" height="10"/><rect x="374" y="298" width="26" height="10"/><rect x="374" y="314" width="26" height="10"/><rect x="374" y="330" width="26" height="10"/><rect x="374" y="346" width="26" height="10"/><rect x="374" y="356" width="26" height="10"/>
+        </g>
+
+        <!-- median box -->
+        <rect x="230" y="230" width="140" height="140" fill="#232629" stroke="#33383e" stroke-width="1"/>
+
+        <!-- ===== Vehicles ===== -->
+        <g id="carsNorth">
+          <rect x="248" y="130" width="24" height="40" rx="4" fill="#5b9bd5"/>
+          <rect x="248" y="80"  width="24" height="40" rx="4" fill="#c96b4a"/>
+        </g>
+        <g id="carsSouth">
+          <rect x="328" y="430" width="24" height="40" rx="4" fill="#8fbf6a"/>
+          <rect x="328" y="480" width="24" height="40" rx="4" fill="#c9a24a"/>
+        </g>
+        <g id="carsWest">
+          <rect x="80"  y="248" width="40" height="24" rx="4" fill="#c9a24a"/>
+          <rect x="130" y="248" width="40" height="24" rx="4" fill="#8fbf6a"/>
+        </g>
+        <g id="carsEast">
+          <rect x="430" y="328" width="40" height="24" rx="4" fill="#c96b4a"/>
+          <rect x="480" y="328" width="40" height="24" rx="4" fill="#5b9bd5"/>
+        </g>
+
+        <!-- ===== Signal heads ===== -->
+        <!-- North signal (controls north approach, mounted just past stop line) -->
+        <g id="sigNorth" transform="translate(300,190)">
+          <rect x="-13" y="-38" width="26" height="76" rx="6" fill="#101215" stroke="#33383e"/>
+          <circle class="lamp-r" cx="0" cy="-22" r="8" fill="#3a1414"/>
+          <circle class="lamp-y" cx="0" cy="0"   r="8" fill="#3a2c10"/>
+          <circle class="lamp-g" cx="0" cy="22"  r="8" fill="#123a20"/>
+        </g>
+        <!-- South signal -->
+        <g id="sigSouth" transform="translate(300,410) rotate(180)">
+          <rect x="-13" y="-38" width="26" height="76" rx="6" fill="#101215" stroke="#33383e"/>
+          <circle class="lamp-r" cx="0" cy="-22" r="8" fill="#3a1414"/>
+          <circle class="lamp-y" cx="0" cy="0"   r="8" fill="#3a2c10"/>
+          <circle class="lamp-g" cx="0" cy="22"  r="8" fill="#123a20"/>
+        </g>
+        <!-- East signal -->
+        <g id="sigEast" transform="translate(410,300) rotate(90)">
+          <rect x="-13" y="-38" width="26" height="76" rx="6" fill="#101215" stroke="#33383e"/>
+          <circle class="lamp-r" cx="0" cy="-22" r="8" fill="#3a1414"/>
+          <circle class="lamp-y" cx="0" cy="0"   r="8" fill="#3a2c10"/>
+          <circle class="lamp-g" cx="0" cy="22"  r="8" fill="#123a20"/>
+        </g>
+        <!-- West signal -->
+        <g id="sigWest" transform="translate(190,300) rotate(-90)">
+          <rect x="-13" y="-38" width="26" height="76" rx="6" fill="#101215" stroke="#33383e"/>
+          <circle class="lamp-r" cx="0" cy="-22" r="8" fill="#3a1414"/>
+          <circle class="lamp-y" cx="0" cy="0"   r="8" fill="#3a2c10"/>
+          <circle class="lamp-g" cx="0" cy="22"  r="8" fill="#123a20"/>
+        </g>
+
+        <!-- compass -->
+        <text x="300" y="20" fill="#8a9098" font-family="JetBrains Mono" font-size="13" text-anchor="middle">N</text>
+        <text x="300" y="592" fill="#8a9098" font-family="JetBrains Mono" font-size="13" text-anchor="middle">S</text>
+        <text x="586" y="304" fill="#8a9098" font-family="JetBrains Mono" font-size="13" text-anchor="middle">E</text>
+        <text x="14"  y="304" fill="#8a9098" font-family="JetBrains Mono" font-size="13" text-anchor="middle">W</text>
+      </svg>
+    </div>
+  </div>
+
+  <!-- Side control panel -->
+  <div class="panel">
+
+    <div class="card">
+      <h2>Active phase</h2>
+      <div class="phase-now">
+        <div class="phase-dot" id="phaseDot" style="background:#39b06b;color:#39b06b;"></div>
+        <div>
+          <div class="phase-label" id="phaseLabel">North–South Go</div>
+          <div class="phase-sub" id="phaseSub">MG Road cross‑traffic held</div>
+        </div>
+      </div>
+      <div class="timer mono" id="timerReadout">10<span>s</span></div>
+      <div class="bar-track"><div class="bar-fill" id="barFill"></div></div>
+    </div>
+
+    <div class="card">
+      <h2>Cycle sequence</h2>
+      <ul class="sequence" id="sequenceList"></ul>
+    </div>
+
+    <div class="card">
+      <h2>Manual override</h2>
+      <div class="controls">
+        <button id="pauseBtn">Pause</button>
+        <button id="skipBtn" class="primary">Skip phase</button>
+      </div>
+      <p class="note" style="margin-top:12px;">Pausing freezes the current phase indefinitely. Skip advances immediately to the next phase in sequence, same as a controller override at the cabinet.</p>
+    </div>
+
+  </div>
+</div>
+
+<footer>Simulated four‑phase controller · fixed‑time plan, no vehicle actuation · for illustration only</footer>
+
+<script>
+const phases = [
+  { key:'ns-green',  label:'North–South Go',    sub:'MG Road cross‑traffic held', dur:10, color:'#39b06b',
+    lamps:{N:'g',S:'g',E:'r',W:'r'} },
+  { key:'ns-amber',  label:'North–South Clear',  sub:'Prepare to stop',            dur:3,  color:'#f0a83c',
+    lamps:{N:'y',S:'y',E:'r',W:'r'} },
+  { key:'all-red-1', label:'All Directions Hold', sub:'Junction clearing',         dur:2,  color:'#e6483c',
+    lamps:{N:'r',S:'r',E:'r',W:'r'} },
+  { key:'ew-green',  label:'East–West Go',       sub:'SH‑49 cross‑traffic held',   dur:10, color:'#39b06b',
+    lamps:{N:'r',S:'r',E:'g',W:'g'} },
+  { key:'ew-amber',  label:'East–West Clear',    sub:'Prepare to stop',            dur:3,  color:'#f0a83c',
+    lamps:{N:'r',S:'r',E:'y',W:'y'} },
+  { key:'all-red-2', label:'All Directions Hold', sub:'Junction clearing',         dur:2,  color:'#e6483c',
+    lamps:{N:'r',S:'r',E:'r',W:'r'} },
+];
+
+const lampColors = {
+  r:{on:'#e6483c',off:'#3a1414'},
+  y:{on:'#f0a83c',off:'#3a2c10'},
+  g:{on:'#39b06b',off:'#123a20'},
+};
+
+let phaseIdx = 0;
+let remaining = phases[0].dur;
+let paused = false;
+let tickHandle = null;
+
+const dot = document.getElementById('phaseDot');
+const label = document.getElementById('phaseLabel');
+const sub = document.getElementById('phaseSub');
+const timerReadout = document.getElementById('timerReadout');
+const barFill = document.getElementById('barFill');
+const statusReadout = document.getElementById('statusReadout');
+const seqList = document.getElementById('sequenceList');
+const carsNorth = document.getElementById('carsNorth');
+const carsSouth = document.getElementById('carsSouth');
+const carsEast = document.getElementById('carsEast');
+const carsWest = document.getElementById('carsWest');
+
+function buildSequenceList(){
+  seqList.innerHTML = '';
+  phases.forEach((p,i)=>{
+    const li = document.createElement('li');
+    li.id = 'seq-'+i;
+    li.innerHTML = `<span class="sw" style="background:${p.color}"></span>${p.label}<span class="dur mono">${p.dur}s</span>`;
+    seqList.appendChild(li);
+  });
+}
+buildSequenceList();
+
+function setLamp(sigId, state){
+  const g = document.getElementById(sigId);
+  ['r','y','g'].forEach(k=>{
+    const el = g.querySelector('.lamp-'+k);
+    el.setAttribute('fill', state===k ? lampColors[k].on : lampColors[k].off);
+    el.style.filter = state===k ? `drop-shadow(0 0 6px ${lampColors[k].on})` : 'none';
+  });
+}
+
+function applyPhase(p){
+  setLamp('sigNorth', p.lamps.N);
+  setLamp('sigSouth', p.lamps.S);
+  setLamp('sigEast', p.lamps.E);
+  setLamp('sigWest', p.lamps.W);
+
+  dot.style.background = p.color;
+  dot.style.color = p.color;
+  label.textContent = p.label;
+  sub.textContent = p.sub;
+  barFill.style.background = p.color;
+
+  document.querySelectorAll('.sequence li').forEach(li=>li.classList.remove('active'));
+  document.getElementById('seq-'+phaseIdx).classList.add('active');
+
+  carsNorth.classList.toggle('moving', p.lamps.N==='g');
+  carsSouth.classList.toggle('moving', p.lamps.S==='g');
+  carsEast.classList.toggle('moving', p.lamps.E==='g');
+  carsWest.classList.toggle('moving', p.lamps.W==='g');
+
+  animateCars(carsNorth, p.lamps.N==='g', 0, 90);
+  animateCars(carsSouth, p.lamps.S==='g', 0, -90);
+  animateCars(carsEast, p.lamps.E==='g', -90, 0);
+  animateCars(carsWest, p.lamps.W==='g', 90, 0);
+}
+
+let carAnim = {N:null,S:null,E:null,W:null};
+function animateCars(group, go, dxIdle, dxNone){
+  // simple: toggle a translate via CSS transition when green
+  group.style.transition = 'transform 0.6s linear';
+  if(go){
+    group.style.transform = group === carsNorth ? 'translateY(70px)' :
+                             group === carsSouth ? 'translateY(-70px)' :
+                             group === carsEast  ? 'translateX(-70px)' :
+                             'translateX(70px)';
+  } else {
+    group.style.transform = 'translate(0,0)';
+  }
+}
+
+function updateTimerUI(){
+  timerReadout.innerHTML = remaining + '<span>s</span>';
+  const p = phases[phaseIdx];
+  const pct = (remaining / p.dur) * 100;
+  barFill.style.width = pct + '%';
+}
+
+function nextPhase(){
+  phaseIdx = (phaseIdx + 1) % phases.length;
+  remaining = phases[phaseIdx].dur;
+  applyPhase(phases[phaseIdx]);
+  updateTimerUI();
+}
+
+function tick(){
+  if(paused) return;
+  remaining -= 1;
+  if(remaining <= 0){
+    nextPhase();
+  } else {
+    updateTimerUI();
+  }
+}
+
+applyPhase(phases[phaseIdx]);
+updateTimerUI();
+tickHandle = setInterval(tick, 1000);
+
+document.getElementById('pauseBtn').addEventListener('click', function(){
+  paused = !paused;
+  this.textContent = paused ? 'Resume' : 'Pause';
+  statusReadout.textContent = paused ? 'PAUSED' : 'RUNNING';
+});
+
+document.getElementById('skipBtn').addEventListener('click', function(){
+  nextPhase();
+});
+</script>
+
+</body>
+</html>
